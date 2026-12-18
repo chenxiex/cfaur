@@ -94,6 +94,18 @@ test("streams binary Git negotiation and preserves protocol headers", async () =
     assert.deepEqual(new Uint8Array(await response.arrayBuffer()), body);
 });
 
+for (const [method, path] of [
+    ["GET", "/packages/yay?O=10&K=lib%2B%2B"],
+    ["HEAD", "/pkgbase/yay"],
+    ["GET", "/"],
+]) {
+    test(`redirects ${method} ${path} to the AUR website`, async () => {
+        const response = await worker.dispatchFetch(origin + path, { method, redirect: "manual" });
+        assert.equal(response.status, 302);
+        assert.equal(response.headers.get("Location"), "https://aur.archlinux.org" + path);
+    });
+}
+
 for (const [method, path, status] of [
     ["POST", "/yay.git/git-receive-pack", 404],
     ["GET", "//example.net/rpc", 404],

@@ -26,8 +26,12 @@ function allowedMethods({ pathname, searchParams }) {
 export default {
     async fetch(request) {
         const url = new URL(request.url);
+        const target = upstream + url.pathname + url.search;
         const methods = allowedMethods(url);
         if (!methods.length) {
+            if ((request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("//")) {
+                return Response.redirect(target, 302);
+            }
             return new Response("Unknown AUR endpoint", { status: 404 });
         }
         if (!methods.includes(request.method)) {
@@ -45,7 +49,6 @@ export default {
             }
         }
 
-        const target = upstream + url.pathname + url.search;
         let response;
         try {
             response = await fetch(target, {

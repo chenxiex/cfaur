@@ -43,7 +43,9 @@ git config --global --add url."https://aur.anlor.top/".insteadOf https://aur.arc
 
 Worker 只访问 `https://aur.archlinux.org`，支持 RPC、包列表、cgit 原始文件和快照，以及 Git Smart HTTP 的克隆和拉取。Worker 不转发 Cookie 和认证信息，不额外缓存上游内容。PKGBUILD 中指向其他站点的源码仍由 makepkg 直接下载。
 
-根路径返回 404。可用以下命令检查查询、文件下载和 Git 传输。
+点击 yay 等工具显示的包链接时，浏览器会跳转到 AUR 原站。对于根路径、包详情页等代理范围外的路径，Worker 对 GET 和 HEAD 请求返回 302，保留路径和查询参数。网页需要浏览器能直接访问原站。
+
+可用以下命令检查查询、文件下载和 Git 传输。
 
 ```sh
 curl -fsS 'https://aur.anlor.top/rpc?v=5&type=info&arg%5B%5D=yay'
